@@ -44,7 +44,8 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
       manualPowerM: '',
     });
   };
-        const updateMainLevel = (rawVal) => {
+
+  const updateMainLevel = (rawVal) => {
     const parsed = Number(rawVal);
     const safe = Number.isNaN(parsed) ? 0 : parsed;
     const clamped = Math.max(0, Math.min(60, safe));
@@ -62,8 +63,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
       skillStars: updatedSkillStars,
     });
   };
-    
-  const updateBondRank = (newRank) => {
+    const updateBondRank = (newRank) => {
     const clampedRank = Math.max(1, Math.min(12, newRank));
     onUpdateOverlord({
       bondRank: clampedRank,
@@ -112,8 +112,9 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
   };
 
   const updateSkillLevel = (skillKey, rawVal) => {
-    const stars = (ov.skillStars && ov.skillStars[skillKey]) ?? 4;
-    const maxLvl = getMaxOverlordSkillLevel(stars);
+    const manualStars = (ov.skillStars && ov.skillStars[skillKey]) ?? 0;
+    const effectiveStars = Math.max(Math.min(6, autoStars), manualStars);
+    const maxLvl = getMaxOverlordSkillLevel(effectiveStars);
     const parsed = Number(rawVal);
     const safe = Number.isNaN(parsed) ? 1 : parsed;
     const clamped = Math.max(1, Math.min(maxLvl, safe));
@@ -136,7 +137,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
     fontSize: '13px',
     fontWeight: 'bold',
   };
-                   return (
+    return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
       <div
         style={{
@@ -153,7 +154,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
               hero={{ id: 'overlord', name: 'Overlord' }}
               avatar={ov.avatar}
               borderColor="#ef4444"
-              size={52}
+              size={53}
               editable={true}
               onChangeAvatar={(imgData) => onUpdateOverlord({ avatar: imgData })}
             />
@@ -163,12 +164,12 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
                 <strong style={{ fontSize: '16px', color: '#f8fafc' }}>Overlord (Gorilla)</strong>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '2px', marginTop: '4px', pointerEvents: 'none' }}>
-                {TIER_STARS.map((t) => (
+                {TIER_STARS.map((s) => (
                   <Star
-                    key={t}
+                    key={s}
                     size={14}
-                    fill={t <= autoStars ? '#facc15' : 'none'}
-                    color={t <= autoStars ? '#facc15' : '#475569'}
+                    fill={s <= autoStars ? '#fb923c' : 'none'}
+                    color={s <= autoStars ? '#fb923c' : '#475569'}
                   />
                 ))}
                 <span style={{ fontSize: '10px', color: '#facc15', marginLeft: '4px', fontWeight: 'bold' }}>
@@ -192,7 +193,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
                     fontWeight: 'bold',
                     display: 'flex',
                     alignItems: 'center',
-                    gap: '3px',
+                    gap: '4px',
                     cursor: 'pointer',
                   }}
                 >
@@ -202,7 +203,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <button type="button" onClick={handleReset} title="Reset Overlord" style={{ background: 'none', border: 'none', color: '#f87171', cursor: 'pointer', padding: '4px' }}>
               <RotateCcw size={16} />
             </button>
@@ -211,7 +212,8 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
             </button>
           </div>
         </div>
-                             {editingPower && (
+
+        {editingPower && (
           <div
             style={{
               backgroundColor: '#0f172a',
@@ -232,7 +234,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
               <input
                 type="text"
                 inputMode="decimal"
-                placeholder="e.g. 5.06"
+                placeholder="e.g. 5.08"
                 value={ov.manualPowerM ?? ''}
                 onChange={(e) => onUpdateOverlord({ manualPowerM: e.target.value.replace(',', '.') })}
                 style={{ ...numInputStyle, width: '75px', borderColor: '#fb923c' }}
@@ -254,8 +256,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
             </div>
           </div>
         )}
-
-        <div style={{ backgroundColor: '#0f172a', padding: '8px 10px', borderRadius: '8px', marginBottom: '10px' }}>
+                        <div style={{ backgroundColor: '#0f172a', padding: '8px 10px', borderRadius: '8px', marginBottom: '10px' }}>
           <div style={{ fontSize: '11px', color: '#94a3b8', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Shield size={13} color="#facc15" /> Assigned Squad:
           </div>
@@ -318,13 +319,14 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
           </div>
         </div>
       </div>
-                    <div style={{ backgroundColor: '#1e293b', borderRadius: '10px', padding: '12px' }}>
+
+      <div style={{ backgroundColor: '#1e293b', borderRadius: '10px', padding: '12px' }}>
         <div
           style={{
             backgroundColor: '#0f172a',
             padding: '10px',
             borderRadius: '8px',
-            border: `2px solid ${bondInfo.color}`,
+            border: `1px solid ${bondInfo.color}`,
             marginBottom: '10px',
             display: 'flex',
             flexDirection: 'column',
@@ -343,7 +345,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
 
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <button type="button" onClick={() => updateBondRank(bondRank - 1)} style={styles.smallBtn}>
-                -
+                <Minus size={13} />
               </button>
               <span style={{ fontSize: '13px', fontWeight: 'bold', color: bondInfo.color, minWidth: '32px', textAlign: 'center' }}>
                 {bondInfo.roman}
@@ -353,14 +355,14 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
                 onClick={() => updateBondRank(bondRank + 1)}
                 style={{ ...styles.smallBtn, backgroundColor: bondInfo.color, color: '#0f172a' }}
               >
-                +
+                <Plus size={13} />
               </button>
             </div>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '1px solid #1e293b', paddingTop: '6px' }}>
             <span style={{ fontSize: '11px', color: '#cbd5e1' }}>
-              Sub-level: <strong style={{ color: bondInfo.color }}>{bondSubRoman} / X</strong>
+              Sub-level: <strong style={{ color: bondInfo.color }}>{bondSubRoman}</strong> / X
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
               <button type="button" onClick={() => updateBondSub(bondSub - 1)} style={{ ...styles.smallBtn, padding: '3px 7px' }}>
@@ -389,8 +391,7 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
             ))}
           </div>
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {OVERLORD_STATS.map((st) => {
             const val = (ov.training && ov.training[st.key]) || 1;
             return (
@@ -436,15 +437,17 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
           })}
         </div>
       </div>
-            <div style={{ backgroundColor: '#1e293b', borderRadius: '10px', padding: '12px' }}>
+
+      <div style={{ backgroundColor: '#1e293b', borderRadius: '10px', padding: '12px' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '8px' }}>
           <strong style={{ fontSize: '13px', color: '#f8fafc' }}>Overlord Skills (5)</strong>
-          <span style={{ fontSize: '11px', color: '#94a3b8' }}>Tap ★ to set skill cap</span>
+          <span style={{ fontSize: '11px', color: '#94a3b8' }}>Auto-unlocked • Tap ★ to override</span>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
           {OVERLORD_SKILLS.map((sk) => {
-            const stars = (ov.skillStars && ov.skillStars[sk.key]) ?? 4;
+            const manualStars = (ov.skillStars && ov.skillStars[sk.key]) ?? 0;
+            const stars = Math.max(Math.min(6, autoStars), manualStars);
             const maxSkillLvl = getMaxOverlordSkillLevel(stars);
             const val = Math.min(maxSkillLvl, (ov.skills && ov.skills[sk.key]) || 1);
 
@@ -548,4 +551,5 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
       </div>
     </div>
   );
-                }
+                    }
+                            

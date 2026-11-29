@@ -44,16 +44,25 @@ export default function OverlordView({ overlord, onUpdateOverlord, onAssignOverl
       manualPowerM: '',
     });
   };
-      const updateMainLevel = (rawVal) => {
+        const updateMainLevel = (rawVal) => {
     const parsed = Number(rawVal);
     const safe = Number.isNaN(parsed) ? 0 : parsed;
     const clamped = Math.max(0, Math.min(60, safe));
+    const newTier = Math.min(7, Math.floor(clamped / 10) + 1);
+    const unlockedSkillStars = Math.min(6, newTier);
+
+    const updatedSkillStars = { ...(ov.skillStars || {}) };
+    OVERLORD_SKILLS.forEach((s) => {
+      updatedSkillStars[s.key] = unlockedSkillStars;
+    });
+
     onUpdateOverlord({
       level: clamped,
-      tier: Math.min(7, Math.floor(clamped / 10) + 1),
+      tier: newTier,
+      skillStars: updatedSkillStars,
     });
   };
-
+    
   const updateBondRank = (newRank) => {
     const clampedRank = Math.max(1, Math.min(12, newRank));
     onUpdateOverlord({
